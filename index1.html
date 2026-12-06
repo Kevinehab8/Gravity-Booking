@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Page</title>
+    <link rel="stylesheet" href="./index2.html">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <style>
+
+.nav{
+ background: rgba(53, 88, 114, 0.88);
+ backdrop-filter: blur(10px);
+ -webkit-backdrop-filter: blur(10px);
+ border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+ box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+ color: #ffffff;
+ display: flex;
+ justify-content: end;
+ align-items: center;
+ padding: 0px 20px;
+ font-weight: bolder;
+}
+.nav .form-group{
+  color: #ffffff;
+}
+.dark{
+  background-color: #355872;
+  color: white;
+}
+body.dark .nav{
+  background: rgba(30, 52, 70, 0.88);
+}
+.form-group{
+  color: black;
+}
+       .app_contaner {
+          
+            min-height: calc(100vh - 96px);
+            padding: 24px 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;   
+           
+            font-family: Arial, sans-serif;
+        }
+        #well-text{
+          font-weight: bolder;
+          text-align: center;
+          color:cadetblue;
+          
+        }
+        .contaner {
+          border-radius: 8px;
+        box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+            padding: 20px 50px ;
+            width: 700px; 
+            display: grid;
+            
+         
+        }
+        form {
+          border-radius: 8px;
+        box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+            background-image:url("./ChatGPT\ Image\ Feb\ 15\,\ 2026\,\ 03_37_03\ PM.png");
+background-color: gray;
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+         
+            width: 600px;
+            height: 450px;
+          
+            color: white; 
+        }
+        .btn{
+          display: flex;
+          justify-content:end;
+          gap: 30px;
+          margin-top:40px ;
+        }
+        .btn-1:hover{
+transition: 0.5s;
+transform: scale(1.03);
+        }
+        .btn-2:hover{
+transition: 0.5s;
+transform: scale(1.03);
+
+        }
+        .signup-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.72);
+          display: none;
+          justify-content: center;
+          align-items: center;
+          z-index: 9999;
+          padding: 16px;
+        }
+        .signup-overlay.show {
+          display: flex;
+        }
+        .signup-box {
+          background: #ffffff;
+          color: #0f172a;
+          width: 100%;
+          max-width: 460px;
+          border-radius: 12px;
+          padding: 24px;
+          box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+          font-family: Arial, sans-serif;
+        }
+        body.dark .signup-box {
+          background: #1e293b;
+          color: #f8fafc;
+        }
+        body.dark .signup-box .form-control,
+        body.dark .signup-box .form-select {
+          background: #0f172a;
+          color: #f8fafc;
+          border-color: #334155;
+        }
+        .signup-section-title {
+          font-size: 0.82rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #0d6efd;
+          margin-bottom: 10px;
+        }
+        .signup-actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 10px;
+          margin-top: 18px;
+        }
+        .signup-actions button {
+          padding: 8px 18px;
+          border-radius: 6px;
+          font-weight: 600;
+          border: none;
+          cursor: pointer;
+        }
+        .signup-cancel-btn {
+          background: #64748b;
+          color: #fff;
+        }
+        .signup-submit-btn {
+          background: #198754;
+          color: #fff;
+        }
+        .login-error {
+          background: rgba(220, 53, 69, 0.92);
+          color: #fff;
+          padding: 8px 12px;
+          border-radius: 6px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          display: none;
+          margin-bottom: 10px;
+        }
+        .demo-banner {
+          background: rgba(36, 61, 80, 0.92);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+          color: #f1f5f9;
+          font-size: 0.85rem;
+          padding: 8px 16px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 12px;
+          position: relative;
+        }
+        .demo-banner-close {
+          background: none;
+          border: none;
+          color: #94a3b8;
+          font-size: 18px;
+          line-height: 1;
+          cursor: pointer;
+          position: absolute;
+          right: 14px;
+        }
+        .demo-card {
+          margin-top: 18px;
+          padding: 14px 18px;
+          border-radius: 8px;
+          background: rgba(15, 23, 42, 0.06);
+          border: 1px dashed #64748b;
+        }
+        body.dark .demo-card {
+          background: rgba(15, 23, 42, 0.45);
+          border-color: #94a3b8;
+        }
+        .demo-card-title {
+          font-size: 0.85rem;
+          font-weight: 700;
+          margin-bottom: 10px;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #0d6efd;
+        }
+        body.dark .demo-card-title {
+          color: #7dd3fc;
+        }
+        .demo-btn-group {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .demo-quick-btn {
+          flex: 1;
+          min-width: 190px;
+          padding: 9px 14px;
+          border-radius: 6px;
+          border: none;
+          font-weight: 700;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: transform 0.2s, opacity 0.2s;
+        }
+        .demo-quick-btn:hover {
+          transform: scale(1.02);
+          opacity: 0.95;
+        }
+        .demo-tl-btn {
+          background: #198754;
+          color: #fff;
+        }
+        .demo-mentor-btn {
+          background: #0d6efd;
+          color: #fff;
+        }
+        .demo-hint {
+          margin-top: 10px;
+          font-size: 0.8rem;
+          opacity: 0.85;
+        }
+    </style>
+  </head>
+
+  <body>
+    <div class="demo-banner" id="demoBanner">
+      <span><strong>Portfolio Demo Mode:</strong> Pre-loaded with sample bookings &amp; accounts stored locally in your browser.</span>
+      <button type="button" class="demo-banner-close" onclick="document.getElementById('demoBanner').style.display='none'" title="Dismiss">&times;</button>
+    </div>
+
+    <div class="nav justify-content-between">
+      <button type="button" id="navDashboardBtn" style="background:rgba(255,255,255,0.16);color:#fff;padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);font-size:14px;font-weight:bold;cursor:pointer;">Dashboard</button>
+      <div class="form-group m-3 form-switch">
+      <input type="checkbox" onchange="toggleDark()" class="form-check-input" id="dark" role="switch">
+<label for="dark" class="form-check-label">MODE</label>
+    </div>
+
+    </div>
+
+    <div class="app_contaner">
+    <div class="contaner">
+      
+<h1 id="well-text"> Hello Gravity Team !!</h1>
+<br>
+<br>
+        <form id="loginForm" action="./index2.html" >
+          <div id="loginError" class="login-error"></div>
+          <div class="data d-md-flex gap-3 mb-3">
+
+            <div class="form-group mb-2 flex-fill mt-3">
+              <label class="form-label text-dark fw-bold ">Username</label>
+              <input type="text" class="form-control" id="username" required placeholder=" Please Enter your Username">
+
+              </div>
+
+            <div class="form-group mb-2 flex-fill mt-3">
+              <label class="form-label text-dark fw-bold">Password</label>
+              <input type="password" class="form-control" id="password" required placeholder="Password" />
+            </div>
+
+          </div>
+
+          <div class="time d-md-flex gap-3 mb-3 ">
+        <div class="form-group mb-2 flex-fill mt-3">
+              <label class="form-label text-dark fw-bold">Time</label>
+              <input type="datetime-local" class="form-control" id="datetime-local" required readonly />
+            </div>            
+
+          </div>
+
+<!--BUTTONS-->
+         
+<div class="btn">
+          <div class="btn-1">
+            <button type="submit" class="btn btn-success">Login</button>
+          </div>
+
+            <div class="btn-2">
+          <button type="button" id="signUpBtn" class="btn btn-outline-primary">Sign Up</button>
+ </div>
+
+ </div>
+        </form>
+
+        <!-- Portfolio Demo Quick Login -->
+        <div class="demo-card">
+          <div class="demo-card-title">Demo Quick Login (Portfolio Preview)</div>
+          <div class="demo-btn-group">
+            <button type="button" class="demo-quick-btn demo-tl-btn" id="demoLoginTL">
+              Login as Team Leader (admin)
+            </button>
+            <button type="button" class="demo-quick-btn demo-mentor-btn" id="demoLoginMentor">
+              Login as Mentor (mentor)
+            </button>
+          </div>
+          <div class="demo-hint">
+            <strong>Team Leader</strong> (<code>admin</code> / <code>1234</code>): Booking + Dashboard + Sign Up &nbsp;|&nbsp;
+            <strong>Mentor</strong> (<code>mentor</code> / <code>1234</code>): Booking only
+          </div>
+        </div>
+
+      </div>
+      </div>
+
+      <!-- Sign Up (Register) Modal - Team Leader Only -->
+      <div class="signup-overlay" id="signUpModal">
+        <div class="signup-box">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0 fw-bold">Create New Account</h4>
+            <button type="button" id="closeSignUpBtn" style="background:none;border:none;font-size:22px;color:inherit;cursor:pointer;">&times;</button>
+          </div>
+
+          <div id="signUpAlert" class="alert py-2 small" style="display:none;"></div>
+
+          <div class="signup-section-title">1. Team Leader Verification</div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-bold mb-1" for="tlUsername">Team Leader Username</label>
+              <input type="text" class="form-control form-control-sm" id="tlUsername" placeholder="Team Leader user" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold mb-1" for="tlPassword">Team Leader Password</label>
+              <input type="password" class="form-control form-control-sm" id="tlPassword" placeholder="Password" />
+            </div>
+          </div>
+
+          <hr class="my-2" />
+
+          <div class="signup-section-title mt-2">2. New Account Details</div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="newUsername">New Username</label>
+            <input type="text" class="form-control form-control-sm" id="newUsername" placeholder="Enter new username" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="newPassword">New Password</label>
+            <input type="password" class="form-control form-control-sm" id="newPassword" placeholder="Enter password" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="newRole">Role</label>
+            <select class="form-select form-select-sm" id="newRole">
+              <option value="Mentor">Mentor</option>
+              <option value="Team Leader">Team Leader</option>
+            </select>
+          </div>
+
+          <div class="signup-actions">
+            <button type="button" class="signup-cancel-btn" id="cancelSignUpBtn">Cancel</button>
+            <button type="button" class="signup-submit-btn" id="submitSignUpBtn">Create Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Access Modal - Team Leader Only -->
+      <div class="signup-overlay" id="dashAuthModal">
+        <div class="signup-box" style="max-width: 400px;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0 fw-bold">Dashboard Access</h4>
+            <button type="button" id="closeDashAuthBtn" style="background:none;border:none;font-size:22px;color:inherit;cursor:pointer;">&times;</button>
+          </div>
+
+          <div id="dashAuthAlert" class="alert py-2 small" style="display:none;"></div>
+
+          <div class="signup-section-title">Team Leader Verification Required</div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="dashTlUsername">Team Leader Username</label>
+            <input type="text" class="form-control form-control-sm" id="dashTlUsername" placeholder="Enter Team Leader username" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="dashTlPassword">Team Leader Password</label>
+            <input type="password" class="form-control form-control-sm" id="dashTlPassword" placeholder="Enter password" />
+          </div>
+
+          <div class="signup-actions">
+            <button type="button" class="signup-cancel-btn" id="cancelDashAuthBtn">Cancel</button>
+            <button type="button" class="signup-submit-btn" id="submitDashAuthBtn">Open Dashboard</button>
+          </div>
+        </div>
+      </div>
+     
+      <script src="./demo-data.js"></script>
+      <script>
+  const darkMord = JSON.parse(localStorage.getItem("darkMode"));
+
+      if (darkMord) {
+        document.body.classList.add("dark");
+      }
+
+      function toggleDark() {
+        document.body.classList.toggle("dark");
+
+        const isDark = document.body.classList.contains("dark"); //contains بتعمل اتشيك على الحاجة اللى كانت موجودة
+
+        localStorage.setItem("darkMode", JSON.stringify(isDark));
+      }
+
+document.addEventListener("DOMContentLoaded", function(){
+    const datetimeInput = document.getElementById("datetime-local");
+
+    // دالة لتحديث الوقت كل ثانية
+    function updateTime() {
+        const now = new Date();
+      
+        // تنسيق التاريخ والوقت مع الثواني: YYYY-MM-DD HH:MM:SS
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const formatted = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+        datetimeInput.value = formatted;
+    }
+
+    // تحديث الوقت فوراً عند التحميل
+    updateTime();
+
+    // تحديث الوقت كل ثانية (1000 ميلي ثانية)
+    setInterval(updateTime, 1000);
+
+    // تهيئة حسابات المستخدمين (حساب Team Leader افتراضي أول مرة فقط)
+    function loadUsers() {
+        let users;
+        try {
+            users = JSON.parse(localStorage.getItem("gravity_users"));
+        } catch {
+            users = null;
+        }
+        if (!users || typeof users !== "object" || Object.keys(users).length === 0) {
+            users = {
+                admin: {
+                    username: "admin",
+                    password: "1234",
+                    role: "Team Leader",
+                    createdAt: new Date().toISOString(),
+                    createdBy: "System"
+                }
+            };
+            localStorage.setItem("gravity_users", JSON.stringify(users));
+        }
+        return users;
+    }
+
+    function findUser(users, username) {
+        const key = username.trim().toLowerCase();
+        if (users[key]) return users[key];
+        return Object.values(users).find(u => (u.username || "").toLowerCase() === key) || null;
+    }
+
+    if (typeof window.seedDemoData === "function") {
+        window.seedDemoData(false);
+    }
+    loadUsers();
+
+    // أزرار الدخول السريع للبورتفوليو
+    function quickDemoLogin(username, password) {
+        if (typeof window.seedDemoData === "function") {
+            const users = loadUsers();
+            if (!findUser(users, username)) {
+                window.seedDemoData(true);
+            }
+        }
+        document.getElementById("username").value = username;
+        document.getElementById("password").value = password;
+        document.getElementById("loginForm").requestSubmit();
+    }
+
+    document.getElementById("demoLoginTL").addEventListener("click", function() {
+        quickDemoLogin("admin", "1234");
+    });
+    document.getElementById("demoLoginMentor").addEventListener("click", function() {
+        quickDemoLogin("mentor", "1234");
+    });
+
+    // فتح نافذة التحقق من الـ Team Leader عند الضغط على زرار Dashboard
+    const navDashboardBtn = document.getElementById("navDashboardBtn");
+    const dashAuthModal = document.getElementById("dashAuthModal");
+    const closeDashAuthBtn = document.getElementById("closeDashAuthBtn");
+    const cancelDashAuthBtn = document.getElementById("cancelDashAuthBtn");
+    const submitDashAuthBtn = document.getElementById("submitDashAuthBtn");
+    const dashAuthAlert = document.getElementById("dashAuthAlert");
+
+    function openDashAuthModal() {
+        dashAuthAlert.style.display = "none";
+        document.getElementById("dashTlUsername").value = "";
+        document.getElementById("dashTlPassword").value = "";
+        dashAuthModal.classList.add("show");
+        document.getElementById("dashTlUsername").focus();
+    }
+
+    function closeDashAuthModal() {
+        dashAuthModal.classList.remove("show");
+    }
+
+    navDashboardBtn.addEventListener("click", openDashAuthModal);
+    closeDashAuthBtn.addEventListener("click", closeDashAuthModal);
+    cancelDashAuthBtn.addEventListener("click", closeDashAuthModal);
+    dashAuthModal.addEventListener("click", function(e) {
+        if (e.target === dashAuthModal) closeDashAuthModal();
+    });
+
+    submitDashAuthBtn.addEventListener("click", function() {
+        const tlUsername = document.getElementById("dashTlUsername").value.trim();
+        const tlPassword = document.getElementById("dashTlPassword").value;
+
+        if (!tlUsername || !tlPassword) {
+            dashAuthAlert.className = "alert alert-danger py-2 small";
+            dashAuthAlert.textContent = "Please enter Team Leader username and password.";
+            dashAuthAlert.style.display = "block";
+            return;
+        }
+
+        const users = loadUsers();
+        const user = findUser(users, tlUsername);
+
+        if (!user || user.password !== tlPassword) {
+            dashAuthAlert.className = "alert alert-danger py-2 small";
+            dashAuthAlert.textContent = "Invalid username or password.";
+            dashAuthAlert.style.display = "block";
+            return;
+        }
+
+        if (user.role !== "Team Leader") {
+            dashAuthAlert.className = "alert alert-danger py-2 small";
+            dashAuthAlert.textContent = "Access Denied: Only a Team Leader can open the Dashboard.";
+            dashAuthAlert.style.display = "block";
+            return;
+        }
+
+        const nowIso = new Date().toISOString();
+        localStorage.setItem("gravity_current_user", user.username);
+        localStorage.setItem("gravity_current_role", user.role);
+        localStorage.setItem("gravity_login_time", nowIso);
+
+        window.location.href = "./dashboard.html";
+    });
+
+    // تسجيل دخول الأكونت والتحقق من الباسورد والدور (Role)
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    loginForm.addEventListener("submit", function(e) {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        loginError.style.display = "none";
+
+        if (!username || !password) {
+            e.preventDefault();
+            return;
+        }
+
+        const users = loadUsers();
+        const user = findUser(users, username);
+
+        if (!user || user.password !== password) {
+            e.preventDefault();
+            loginError.textContent = "Invalid username or password. Please ask a Team Leader to register your account.";
+            loginError.style.display = "block";
+            return;
+        }
+
+        const nowIso = new Date().toISOString();
+        localStorage.setItem("gravity_current_user", user.username);
+        localStorage.setItem("gravity_current_role", user.role);
+        localStorage.setItem("gravity_login_time", nowIso);
+
+        let dashboardData;
+        try {
+            dashboardData = JSON.parse(localStorage.getItem("gravity_dashboard_data")) || { accounts: {}, logs: [] };
+        } catch {
+            dashboardData = { accounts: {}, logs: [] };
+        }
+        if (!dashboardData.accounts) dashboardData.accounts = {};
+        if (!dashboardData.logs) dashboardData.logs = [];
+
+        if (!dashboardData.accounts[user.username]) {
+            dashboardData.accounts[user.username] = {
+                username: user.username,
+                role: user.role,
+                loginCount: 0,
+                firstLogin: nowIso,
+                lastLogin: nowIso,
+                BB: 0,
+                L: 0,
+                M: 0,
+                Locker: 0,
+                "30M": 0,
+                "1HR": 0,
+                braceletsPrinted: 0
+            };
+        }
+
+        dashboardData.accounts[user.username].role = user.role;
+        dashboardData.accounts[user.username].loginCount += 1;
+        dashboardData.accounts[user.username].lastLogin = nowIso;
+
+        localStorage.setItem("gravity_dashboard_data", JSON.stringify(dashboardData));
+    });
+
+    // نافذة Sign Up (إنشاء حساب جديد بواسطة Team Leader فقط)
+    const signUpModal = document.getElementById("signUpModal");
+    const signUpBtn = document.getElementById("signUpBtn");
+    const closeSignUpBtn = document.getElementById("closeSignUpBtn");
+    const cancelSignUpBtn = document.getElementById("cancelSignUpBtn");
+    const submitSignUpBtn = document.getElementById("submitSignUpBtn");
+    const signUpAlert = document.getElementById("signUpAlert");
+
+    function showSignUpAlert(message, type) {
+        signUpAlert.className = `alert alert-${type} py-2 small`;
+        signUpAlert.textContent = message;
+        signUpAlert.style.display = "block";
+    }
+
+    function openSignUpModal() {
+        signUpAlert.style.display = "none";
+        document.getElementById("tlUsername").value = "";
+        document.getElementById("tlPassword").value = "";
+        document.getElementById("newUsername").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("newRole").value = "Mentor";
+        signUpModal.classList.add("show");
+    }
+
+    function closeSignUpModal() {
+        signUpModal.classList.remove("show");
+    }
+
+    signUpBtn.addEventListener("click", openSignUpModal);
+    closeSignUpBtn.addEventListener("click", closeSignUpModal);
+    cancelSignUpBtn.addEventListener("click", closeSignUpModal);
+    signUpModal.addEventListener("click", function(e) {
+        if (e.target === signUpModal) closeSignUpModal();
+    });
+
+    submitSignUpBtn.addEventListener("click", function() {
+        const tlUsername = document.getElementById("tlUsername").value.trim();
+        const tlPassword = document.getElementById("tlPassword").value;
+        const newUsername = document.getElementById("newUsername").value.trim();
+        const newPassword = document.getElementById("newPassword").value;
+        const newRole = document.getElementById("newRole").value;
+
+        if (!tlUsername || !tlPassword) {
+            showSignUpAlert("Please enter Team Leader username and password.", "danger");
+            return;
+        }
+
+        const users = loadUsers();
+        const tlUser = findUser(users, tlUsername);
+
+        if (!tlUser || tlUser.password !== tlPassword || tlUser.role !== "Team Leader") {
+            showSignUpAlert("Access Denied: Only a Team Leader can create new accounts.", "danger");
+            return;
+        }
+
+        if (!newUsername || !newPassword) {
+            showSignUpAlert("Please enter the new account username and password.", "danger");
+            return;
+        }
+
+        if (findUser(users, newUsername)) {
+            showSignUpAlert(`Username "${newUsername}" already exists.`, "warning");
+            return;
+        }
+
+        users[newUsername.toLowerCase()] = {
+            username: newUsername,
+            password: newPassword,
+            role: newRole,
+            createdAt: new Date().toISOString(),
+            createdBy: tlUser.username
+        };
+        localStorage.setItem("gravity_users", JSON.stringify(users));
+
+        showSignUpAlert(`Account "${newUsername}" (${newRole}) created successfully!`, "success");
+        document.getElementById("newUsername").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("newRole").value = "Mentor";
+    });
+});
+
+      </script>
+    
+  </body>
+</html>

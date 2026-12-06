@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gravity Booking - Dashboard</title>
+    <script>
+      (function enforceTeamLeaderAccess() {
+        const currentUser = (localStorage.getItem("gravity_current_user") || "").trim();
+        const currentRole = (localStorage.getItem("gravity_current_role") || "").trim();
+        let users = {};
+        try {
+          users = JSON.parse(localStorage.getItem("gravity_users")) || {};
+        } catch {
+          users = {};
+        }
+        const matched = Object.values(users).find(
+          (u) => (u.username || "").toLowerCase() === currentUser.toLowerCase()
+        );
+        const isTeamLeader =
+          Boolean(currentUser) &&
+          currentRole === "Team Leader" &&
+          matched &&
+          matched.role === "Team Leader";
+
+        if (!isTeamLeader) {
+          alert("Access Denied: Dashboard is available for Team Leaders only.");
+          window.location.replace(currentUser ? "index2.html" : "index1.html");
+        }
+      })();
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --nav-bg: rgba(53, 88, 114, 0.88);
+      }
+
+      body.dark {
+        --bg-page: #0f172a;
+        --bg-card: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+        --nav-bg: rgba(30, 52, 70, 0.88);
+      }
+
+      body {
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        font-family: "Segoe UI", Arial, sans-serif;
+        min-height: 100vh;
+        transition: background-color 0.25s, color 0.25s;
+      }
+
+      .top-nav {
+        background: var(--nav-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        padding: 14px 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .brand-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card-panel {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      }
+
+      .kpi-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .kpi-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .kpi-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-top: 6px;
+      }
+
+      .table {
+        color: var(--text-main);
+        margin-bottom: 0;
+      }
+
+      body.dark .table {
+        --bs-table-bg: #1e293b;
+        --bs-table-color: #f8fafc;
+        --bs-table-border-color: #334155;
+        --bs-table-striped-bg: #273549;
+        --bs-table-striped-color: #f8fafc;
+        --bs-table-hover-bg: #334155;
+        --bs-table-hover-color: #f8fafc;
+      }
+
+      body.dark .form-control,
+      body.dark .form-select {
+        background-color: #0f172a;
+        color: #f8fafc;
+        border-color: #334155;
+      }
+
+      .pill-badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .pill-bb { background: #fee2e2; color: #b91c1c; }
+      .pill-l { background: #dbeafe; color: #1d4ed8; }
+      .pill-m { background: #fef3c7; color: #b45309; }
+      .pill-locker { background: #e0e7ff; color: #4338ca; }
+      .pill-30m { background: #dcfce7; color: #15803d; }
+      .pill-1hr { background: #f3e8ff; color: #7e22ce; }
+
+      .count-cell {
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .printed-cell {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: #0d6efd;
+      }
+
+      body.dark .printed-cell {
+        color: #60a5fa;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+      }
+
+      .role-tl {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .role-mentor {
+        background: #e0f2fe;
+        color: #075985;
+      }
+
+      .dash-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 16px;
+      }
+      .dash-modal-overlay.show {
+        display: flex;
+      }
+      .dash-modal-box {
+        background: var(--bg-card);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        width: 100%;
+        max-width: 420px;
+        padding: 22px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Navigation -->
+    <nav class="top-nav d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="brand-title">
+        <i class="fa-solid fa-chart-column text-info"></i>
+        <span>Gravity Booking Dashboard</span>
+        <span class="badge bg-info text-dark" style="font-size:0.7rem;">Demo Mode</span>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="form-check form-switch text-light me-2 mb-0">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            id="darkToggle"
+            role="switch"
+            onchange="toggleDark()"
+          />
+          <label class="form-check-label small fw-semibold" for="darkToggle">Dark</label>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="openAddAccountModal()">
+          <i class="fa-solid fa-user-plus me-1"></i> Add Account
+        </button>
+        <a href="./index2.html" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-print me-1"></i> Booking & Print
+        </a>
+        <button type="button" class="btn btn-outline-light btn-sm" onclick="logoutFromDashboard()">
+          <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+        </button>
+      </div>
+    </nav>
+
+    <main class="container-fluid px-3 px-md-4 py-4">
+      <!-- Filters & Actions -->
+      <div class="card-panel p-3 mb-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-3">
+            <label class="form-label small fw-bold mb-1" for="periodFilter">Period</label>
+            <select id="periodFilter" class="form-select form-select-sm" onchange="onPeriodChange()">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="date">Specific Date</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-2" id="datePickerWrap" style="display: none;">
+            <label class="form-label small fw-bold mb-1" for="dateFilter">Date</label>
+            <input type="date" id="dateFilter" class="form-control form-control-sm" onchange="renderDashboard()" />
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label small fw-bold mb-1" for="searchAccount">Search Account</label>
+            <input
+              type="text"
+              id="searchAccount"
+              class="form-control form-control-sm"
+              placeholder="Filter by username..."
+              oninput="renderDashboard()"
+            />
+          </div>
+
+          <div class="col-12 col-md d-flex flex-wrap justify-content-md-end gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="renderDashboard()">
+              <i class="fa-solid fa-rotate me-1"></i> Refresh
+            </button>
+            <button class="btn btn-success btn-sm" onclick="exportCSV()">
+              <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+            </button>
+            <button class="btn btn-outline-info btn-sm" onclick="loadDemoData()">
+              <i class="fa-solid fa-database me-1"></i> Load Demo Data
+            </button>
+            <button class="btn btn-outline-danger btn-sm" onclick="clearAllData()">
+              <i class="fa-solid fa-trash me-1"></i> Reset Data
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label"><i class="fa-solid fa-users me-1"></i> Accounts</div>
+            <div class="kpi-value text-info" id="kpi-accounts">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label"><i class="fa-solid fa-ticket me-1"></i> Bracelets</div>
+            <div class="kpi-value text-primary" id="kpi-bracelets">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label">BB</div>
+            <div class="kpi-value text-danger" id="kpi-bb">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label">L</div>
+            <div class="kpi-value" style="color: #2563eb;" id="kpi-l">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label">M</div>
+            <div class="kpi-value text-warning" id="kpi-m">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label">Locker</div>
+            <div class="kpi-value" style="color: #6366f1;" id="kpi-locker">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label">30M</div>
+            <div class="kpi-value text-success" id="kpi-30m">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+          <div class="kpi-card">
+            <div class="kpi-label">1HR</div>
+            <div class="kpi-value" style="color: #9333ea;" id="kpi-1hr">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Account Summary Table -->
+      <div class="card-panel mb-4 overflow-hidden">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--border-color) !important;">
+          <h5 class="mb-0 fw-bold">
+            <i class="fa-solid fa-user-check me-2 text-primary"></i>
+            Account Bookings & Printed Bracelets
+          </h5>
+          <span class="small" style="color: var(--text-muted);" id="active-user-indicator"></span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle text-center">
+            <thead class="table-dark">
+              <tr>
+                <th class="text-start ps-3">Account</th>
+                <th>Role</th>
+                <th>Logins</th>
+                <th>Last Login</th>
+                <th>BB</th>
+                <th>L</th>
+                <th>M</th>
+                <th>Locker</th>
+                <th>30M</th>
+                <th>1HR</th>
+                <th>Bracelets Printed</th>
+              </tr>
+            </thead>
+            <tbody id="accountsTableBody"></tbody>
+            <tfoot id="accountsTableFoot" class="table-secondary fw-bold"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Print Logs -->
+      <div class="card-panel overflow-hidden">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--border-color) !important;">
+          <h5 class="mb-0 fw-bold">
+            <i class="fa-solid fa-clock-rotate-left me-2 text-secondary"></i>
+            Recent Printed Bracelets Log
+          </h5>
+          <span class="badge bg-secondary" id="logs-count-badge">0</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle">
+            <thead>
+              <tr>
+                <th class="ps-3">Time</th>
+                <th>Account</th>
+                <th>Group Name</th>
+                <th>Code</th>
+                <th>Phone</th>
+                <th>Options</th>
+                <th>Kickerz</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Add Account Modal (Team Leader Only) -->
+      <div class="dash-modal-overlay" id="addAccountModal">
+        <div class="dash-modal-box">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold"><i class="fa-solid fa-user-plus me-2 text-success"></i>Create New Account</h5>
+            <button type="button" class="btn-close" onclick="closeAddAccountModal()"></button>
+          </div>
+          <div id="dashAddAlert" class="alert py-2 small" style="display: none;"></div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="dashNewUsername">Username</label>
+            <input type="text" id="dashNewUsername" class="form-control form-control-sm" placeholder="Enter username" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1" for="dashNewPassword">Password</label>
+            <input type="password" id="dashNewPassword" class="form-control form-control-sm" placeholder="Enter password" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold mb-1" for="dashNewRole">Role</label>
+            <select id="dashNewRole" class="form-select form-select-sm">
+              <option value="Mentor">Mentor</option>
+              <option value="Team Leader">Team Leader</option>
+            </select>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeAddAccountModal()">Cancel</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="createAccountFromDashboard()">Create Account</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="./demo-data.js"></script>
+    <script>
+      // Dark mode sync with index1.html
+      const savedDark = JSON.parse(localStorage.getItem("darkMode"));
+      if (savedDark) {
+        document.body.classList.add("dark");
+        document.getElementById("darkToggle").checked = true;
+      }
+
+      function toggleDark() {
+        document.body.classList.toggle("dark");
+        const isDark = document.body.classList.contains("dark");
+        localStorage.setItem("darkMode", JSON.stringify(isDark));
+      }
+
+      function getLocalDateKey(isoString) {
+        if (!isoString) return "";
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return "";
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatDateTime(isoString) {
+        if (!isoString) return "-";
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return "-";
+        return d.toLocaleString();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function loadDashboardData() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem("gravity_dashboard_data"));
+          if (parsed && typeof parsed === "object") {
+            return {
+              accounts: parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {},
+              logs: Array.isArray(parsed.logs) ? parsed.logs : []
+            };
+          }
+        } catch {}
+        return { accounts: {}, logs: [] };
+      }
+
+      function onPeriodChange() {
+        const period = document.getElementById("periodFilter").value;
+        const dateWrap = document.getElementById("datePickerWrap");
+        const dateInput = document.getElementById("dateFilter");
+
+        if (period === "date") {
+          dateWrap.style.display = "block";
+          if (!dateInput.value) {
+            dateInput.value = getLocalDateKey(new Date().toISOString());
+          }
+        } else {
+          dateWrap.style.display = "none";
+        }
+        renderDashboard();
+      }
+
+      function loadRegisteredUsers() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem("gravity_users"));
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function getAccountRole(username, fallbackRole) {
+        const users = loadRegisteredUsers();
+        const found = Object.values(users).find(
+          (u) => (u.username || "").toLowerCase() === (username || "").toLowerCase()
+        );
+        return (found && found.role) || fallbackRole || "Mentor";
+      }
+
+      function getFilteredState() {
+        const data = loadDashboardData();
+        const period = document.getElementById("periodFilter").value;
+        const search = document.getElementById("searchAccount").value.trim().toLowerCase();
+        const todayKey = getLocalDateKey(new Date().toISOString());
+        const targetDateKey =
+          period === "today"
+            ? todayKey
+            : period === "date"
+              ? document.getElementById("dateFilter").value
+              : "";
+
+        const filteredLogs = data.logs.filter((log) => {
+          const matchesSearch = !search || (log.username || "").toLowerCase().includes(search);
+          const matchesDate = !targetDateKey || getLocalDateKey(log.timestamp) === targetDateKey;
+          return matchesSearch && matchesDate;
+        });
+
+        let rows = [];
+
+        if (period === "all") {
+          rows = Object.values(data.accounts)
+            .filter((acc) => !search || (acc.username || "").toLowerCase().includes(search))
+            .map((acc) => ({
+              username: acc.username,
+              role: getAccountRole(acc.username, acc.role),
+              loginCount: acc.loginCount || 0,
+              lastLogin: acc.lastLogin || "",
+              BB: acc.BB || 0,
+              L: acc.L || 0,
+              M: acc.M || 0,
+              Locker: acc.Locker || 0,
+              "30M": acc["30M"] || 0,
+              "1HR": acc["1HR"] || 0,
+              braceletsPrinted: acc.braceletsPrinted || 0
+            }));
+        } else {
+          const map = {};
+
+          // Include accounts that logged in on the selected date even if they printed 0
+          Object.values(data.accounts).forEach((acc) => {
+            const matchesSearch = !search || (acc.username || "").toLowerCase().includes(search);
+            if (!matchesSearch) return;
+            if (getLocalDateKey(acc.lastLogin) === targetDateKey) {
+              map[acc.username] = {
+                username: acc.username,
+                role: getAccountRole(acc.username, acc.role),
+                loginCount: acc.loginCount || 0,
+                lastLogin: acc.lastLogin || "",
+                BB: 0,
+                L: 0,
+                M: 0,
+                Locker: 0,
+                "30M": 0,
+                "1HR": 0,
+                braceletsPrinted: 0
+              };
+            }
+          });
+
+          // Aggregate from filtered logs
+          filteredLogs.forEach((log) => {
+            const uname = log.username || "Guest";
+            if (!map[uname]) {
+              const stored = data.accounts[uname] || {};
+              map[uname] = {
+                username: uname,
+                role: getAccountRole(uname, stored.role),
+                loginCount: stored.loginCount || 0,
+                lastLogin: stored.lastLogin || log.timestamp || "",
+                BB: 0,
+                L: 0,
+                M: 0,
+                Locker: 0,
+                "30M": 0,
+                "1HR": 0,
+                braceletsPrinted: 0
+              };
+            }
+            map[uname].braceletsPrinted += 1;
+            if (log.BB) map[uname].BB += 1;
+            if (log.L) map[uname].L += 1;
+            if (log.M) map[uname].M += 1;
+            if (log.Locker) map[uname].Locker += 1;
+            if (log.timeType === "30M") map[uname]["30M"] += 1;
+            if (log.timeType === "1HR") map[uname]["1HR"] += 1;
+          });
+
+          rows = Object.values(map);
+        }
+
+        // Sort by bracelets printed desc, then username asc
+        rows.sort((a, b) => {
+          if (b.braceletsPrinted !== a.braceletsPrinted) {
+            return b.braceletsPrinted - a.braceletsPrinted;
+          }
+          return a.username.localeCompare(b.username);
+        });
+
+        return { rows, filteredLogs };
+      }
+
+      function renderDashboard() {
+        const currentUser = localStorage.getItem("gravity_current_user") || "";
+        const activeIndicator = document.getElementById("active-user-indicator");
+        activeIndicator.innerHTML = currentUser
+          ? `Logged in as: <strong>${escapeHtml(currentUser)}</strong>`
+          : "No active session";
+
+        const { rows, filteredLogs } = getFilteredState();
+
+        const totals = {
+          accounts: rows.length,
+          logins: 0,
+          BB: 0,
+          L: 0,
+          M: 0,
+          Locker: 0,
+          "30M": 0,
+          "1HR": 0,
+          braceletsPrinted: 0
+        };
+
+        rows.forEach((r) => {
+          totals.logins += r.loginCount;
+          totals.BB += r.BB;
+          totals.L += r.L;
+          totals.M += r.M;
+          totals.Locker += r.Locker;
+          totals["30M"] += r["30M"];
+          totals["1HR"] += r["1HR"];
+          totals.braceletsPrinted += r.braceletsPrinted;
+        });
+
+        // Update KPI cards
+        document.getElementById("kpi-accounts").textContent = totals.accounts;
+        document.getElementById("kpi-bracelets").textContent = totals.braceletsPrinted;
+        document.getElementById("kpi-bb").textContent = totals.BB;
+        document.getElementById("kpi-l").textContent = totals.L;
+        document.getElementById("kpi-m").textContent = totals.M;
+        document.getElementById("kpi-locker").textContent = totals.Locker;
+        document.getElementById("kpi-30m").textContent = totals["30M"];
+        document.getElementById("kpi-1hr").textContent = totals["1HR"];
+
+        // Render Accounts Table
+        const tbody = document.getElementById("accountsTableBody");
+        const tfoot = document.getElementById("accountsTableFoot");
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="11" class="empty-state">
+                <i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>
+                No login or booking records found for the selected filter.
+              </td>
+            </tr>
+          `;
+          tfoot.innerHTML = "";
+        } else {
+          tbody.innerHTML = rows
+            .map((r) => {
+              const isCurrent = currentUser && r.username === currentUser;
+              const roleBadge =
+                r.role === "Team Leader"
+                  ? '<span class="pill-badge role-tl">Team Leader</span>'
+                  : '<span class="pill-badge role-mentor">Mentor</span>';
+              return `
+                <tr>
+                  <td class="text-start ps-3 fw-bold">
+                    <i class="fa-solid fa-circle-user me-1 text-secondary"></i>
+                    ${escapeHtml(r.username)}
+                    ${isCurrent ? '<span class="badge bg-success ms-1">Active</span>' : ""}
+                  </td>
+                  <td>${roleBadge}</td>
+                  <td>${r.loginCount}</td>
+                  <td class="small">${escapeHtml(formatDateTime(r.lastLogin))}</td>
+                  <td class="count-cell">${r.BB}</td>
+                  <td class="count-cell">${r.L}</td>
+                  <td class="count-cell">${r.M}</td>
+                  <td class="count-cell">${r.Locker}</td>
+                  <td class="count-cell">${r["30M"]}</td>
+                  <td class="count-cell">${r["1HR"]}</td>
+                  <td class="printed-cell">${r.braceletsPrinted}</td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          tfoot.innerHTML = `
+            <tr>
+              <td class="text-start ps-3">TOTAL (${totals.accounts})</td>
+              <td>-</td>
+              <td>${totals.logins}</td>
+              <td>-</td>
+              <td>${totals.BB}</td>
+              <td>${totals.L}</td>
+              <td>${totals.M}</td>
+              <td>${totals.Locker}</td>
+              <td>${totals["30M"]}</td>
+              <td>${totals["1HR"]}</td>
+              <td>${totals.braceletsPrinted}</td>
+            </tr>
+          `;
+        }
+
+        // Render Recent Logs Table (newest first)
+        const logsBody = document.getElementById("logsTableBody");
+        const logsBadge = document.getElementById("logs-count-badge");
+        logsBadge.textContent = filteredLogs.length;
+
+        if (filteredLogs.length === 0) {
+          logsBody.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-state">No printed bracelets yet.</td>
+            </tr>
+          `;
+        } else {
+          const reversed = [...filteredLogs].reverse().slice(0, 100);
+          logsBody.innerHTML = reversed
+            .map((log) => {
+              const badges = [];
+              if (log.BB) badges.push('<span class="pill-badge pill-bb">BB</span>');
+              if (log.L) badges.push('<span class="pill-badge pill-l">L</span>');
+              if (log.M) badges.push('<span class="pill-badge pill-m">M</span>');
+              if (log.Locker) badges.push('<span class="pill-badge pill-locker">Locker</span>');
+
+              let kickerzHtml = "-";
+              if (log.timeType === "30M") {
+                kickerzHtml = `<span class="pill-badge pill-30m">30M</span> ${escapeHtml(log.timeSlot || "")}`;
+              } else if (log.timeType === "1HR") {
+                kickerzHtml = `<span class="pill-badge pill-1hr">1HR</span> ${escapeHtml(log.timeSlot || "")}`;
+              }
+
+              return `
+                <tr>
+                  <td class="ps-3 small text-nowrap">${escapeHtml(formatDateTime(log.timestamp))}</td>
+                  <td class="fw-bold">${escapeHtml(log.username || "Guest")}</td>
+                  <td>${escapeHtml(log.customerName || "-")}</td>
+                  <td>${escapeHtml(log.code || "-")}</td>
+                  <td>${escapeHtml(log.phone || "-")}</td>
+                  <td><div class="d-flex flex-wrap gap-1">${badges.length ? badges.join("") : "-"}</div></td>
+                  <td>${kickerzHtml}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      function exportCSV() {
+        const { rows } = getFilteredState();
+        if (rows.length === 0) {
+          alert("No data to export.");
+          return;
+        }
+
+        const headers = [
+          "Account",
+          "Role",
+          "Logins",
+          "Last Login",
+          "BB",
+          "L",
+          "M",
+          "Locker",
+          "30M",
+          "1HR",
+          "Bracelets Printed"
+        ];
+
+        const csvRows = [headers.join(",")];
+        rows.forEach((r) => {
+          const values = [
+            `"${String(r.username).replace(/"/g, '""')}"`,
+            `"${String(r.role || "Mentor").replace(/"/g, '""')}"`,
+            r.loginCount,
+            `"${formatDateTime(r.lastLogin).replace(/"/g, '""')}"`,
+            r.BB,
+            r.L,
+            r.M,
+            r.Locker,
+            r["30M"],
+            r["1HR"],
+            r.braceletsPrinted
+          ];
+          csvRows.push(values.join(","));
+        });
+
+        const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `gravity-dashboard-${getLocalDateKey(new Date().toISOString())}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      function loadDemoData() {
+        if (confirm("Load sample demo accounts and bookings into the dashboard?")) {
+          if (typeof window.seedDemoData === "function") {
+            window.seedDemoData(true);
+            renderDashboard();
+          }
+        }
+      }
+
+      function clearAllData() {
+        if (confirm("Are you sure you want to reset all dashboard statistics and logs?")) {
+          localStorage.removeItem("gravity_dashboard_data");
+          renderDashboard();
+        }
+      }
+
+      function logoutFromDashboard() {
+        localStorage.removeItem("gravity_current_user");
+        localStorage.removeItem("gravity_current_role");
+        window.location.href = "./index1.html";
+      }
+
+      function openAddAccountModal() {
+        document.getElementById("dashAddAlert").style.display = "none";
+        document.getElementById("dashNewUsername").value = "";
+        document.getElementById("dashNewPassword").value = "";
+        document.getElementById("dashNewRole").value = "Mentor";
+        document.getElementById("addAccountModal").classList.add("show");
+      }
+
+      function closeAddAccountModal() {
+        document.getElementById("addAccountModal").classList.remove("show");
+      }
+
+      function createAccountFromDashboard() {
+        const alertEl = document.getElementById("dashAddAlert");
+        const newUsername = document.getElementById("dashNewUsername").value.trim();
+        const newPassword = document.getElementById("dashNewPassword").value;
+        const newRole = document.getElementById("dashNewRole").value;
+        const currentUser = localStorage.getItem("gravity_current_user") || "Team Leader";
+
+        if (!newUsername || !newPassword) {
+          alertEl.className = "alert alert-danger py-2 small";
+          alertEl.textContent = "Please enter username and password.";
+          alertEl.style.display = "block";
+          return;
+        }
+
+        const users = loadRegisteredUsers();
+        const exists = Object.values(users).some(
+          (u) => (u.username || "").toLowerCase() === newUsername.toLowerCase()
+        );
+        if (exists) {
+          alertEl.className = "alert alert-warning py-2 small";
+          alertEl.textContent = `Username "${newUsername}" already exists.`;
+          alertEl.style.display = "block";
+          return;
+        }
+
+        users[newUsername.toLowerCase()] = {
+          username: newUsername,
+          password: newPassword,
+          role: newRole,
+          createdAt: new Date().toISOString(),
+          createdBy: currentUser
+        };
+        localStorage.setItem("gravity_users", JSON.stringify(users));
+
+        alertEl.className = "alert alert-success py-2 small";
+        alertEl.textContent = `Account "${newUsername}" (${newRole}) created successfully!`;
+        alertEl.style.display = "block";
+        document.getElementById("dashNewUsername").value = "";
+        document.getElementById("dashNewPassword").value = "";
+        document.getElementById("dashNewRole").value = "Mentor";
+      }
+
+      // Live updates when index1.html or index2.html updates localStorage in another tab
+      window.addEventListener("storage", function (e) {
+        if (e.key === "gravity_dashboard_data" || e.key === "gravity_current_user" || e.key === "darkMode" || e.key === "gravity_users") {
+          renderDashboard();
+        }
+      });
+
+      renderDashboard();
+    </script>
+  </body>
+</html>

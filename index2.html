@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gravity Booking</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      body {
+        background-image: url(./gravity.jpg);
+        background-size: cover;
+        height: 100vh;
+        margin: 0;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+      }
+      #user-text {
+        color: coral;
+      }
+      .bracelet-container {
+        position: relative;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+      }
+      .bracelet {
+        width: 25cm;
+        height: 2.5cm;
+        background-color: #3498db;
+        position: relative;
+        margin: 0 auto 20px auto;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        margin-bottom: 50px;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 45px;
+      }
+      .user-badge {
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+        white-space: nowrap;
+      }
+      .dashboard-btn {
+        background: #0d6efd;
+        color: #fff;
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: transform 0.2s, background 0.2s;
+      }
+      .dashboard-btn:hover {
+        background: #0b5ed7;
+        color: #fff;
+        transform: scale(1.04);
+      }
+      .logout-btn {
+        color: white;
+        background: none;
+        font-weight: bolder;
+        border: none;
+        font-size: x-large;
+        cursor: pointer;
+        padding: 0;
+      }
+      #logo {
+        position: absolute;
+        font-weight: bold;
+        left: 4cm;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 5.5cm;
+        width: auto;
+        z-index: 1;
+      }
+      #bracelet-text {
+        position: absolute;
+        background-color: white;
+        height: 100%;
+        width: 11cm;
+        left: 11cm;
+        color: black;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        white-space: pre-line;
+      }
+      .form-section {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: rgba(255, 255, 255, 0.4);
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .form-section h2 {
+        text-align: center;
+        color: #333;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .extra-games {
+        display: flex;
+        justify-content: space-evenly;
+      }
+      #kick-text {
+        color: black;
+        font-weight: bolder;
+        font-size: xx-large;
+        text-align: center;
+        padding: 10px;
+      }
+      .time-selection {
+        margin: 20px;
+        display: flex;
+        justify-content: space-evenly;
+      }
+      .time-select {
+        opacity: 0;
+        height: 0;
+        overflow: hidden;
+        transition:
+          opacity 0.3s,
+          height 0.3s;
+      }
+      .time-select.show {
+        opacity: 1;
+        height: auto;
+      }
+      .fotter {
+        margin-top: 30px;
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+      }
+      .form-control {
+        width: 200px;
+      }
+      .btn-print {
+        display: flex;
+        justify-content: end;
+      }
+      .btn:hover {
+        transform: scale(1.05);
+        transition: 0.5s;
+        color: black;
+      }
+      label {
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 16px;
+      }
+
+      /* --- إعدادات الطباعة للبريسلت فقط --- */
+      @page {
+        size: 25cm 2.5cm;
+        margin: 0;
+      }
+      @media print {
+        body {
+          background: white !important;
+          margin: 0;
+          padding: 0;
+          height: auto;
+        }
+        .form-section,
+        .top-actions,
+        .logout-btn,
+        .fotter,
+        .extra-games,
+        .time-selection,
+        .time-select,
+        .btn-print {
+          display: none !important;
+        }
+        .bracelet-container {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          margin: 0;
+          padding: 0;
+        }
+        .bracelet {
+          margin: 0;
+          box-shadow: none;
+          border: 1px solid #000;
+          page-break-after: always;
+        }
+        #logo {
+          left: 4cm;
+        }
+        #bracelet-text {
+          left: 11cm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bracelet-container">
+      <div class="bracelet">
+        <img id="logo" src="./word_black.png" alt="logo" />
+        <div class="bracelet-text" id="bracelet-text">HELLO GRAVITY CODE !</div>
+      </div>
+      <div class="top-actions">
+        <span class="user-badge" id="current-user-badge">
+          <i class="fa-solid fa-user"></i> <span id="current-user-name">Guest</span>
+          <small id="current-user-role" style="opacity:0.85;margin-left:4px;"></small>
+        </span>
+        <a href="./dashboard.html" id="dashboard-nav-btn" class="dashboard-btn" title="Open Dashboard" style="display:none;">
+          <i class="fa-solid fa-chart-column"></i> Dashboard
+        </a>
+        <button class="logout-btn" onclick="logout()" title="Logout">
+          <i class="fa-regular fa-circle-user"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 id="user-text">User Data</h2>
+      <div class="form-group">
+        <label for="name">NAME:</label>
+        <input type="text" id="name" placeholder="Enter Name Of Group" />
+      </div>
+      <div class="form-group">
+        <label for="code">CODE:</label>
+        <input type="text" id="code" placeholder="Enter The Code" />
+        <div class="form-check mt-2">
+          <input type="checkbox" class="form-check-input" id="noCode" />
+          <label for="noCode" class="form-check-label">No parents</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="phone">PHONE NUMBER:</label>
+        <input type="text" id="phone" placeholder="Phone" />
+      </div>
+
+      <!-- Extra Games -->
+      <div class="extra-games">
+        <div class="form-group mb-2">
+          <input type="checkbox" class="form-check-input" id="L" />
+          <label for="L" class="form-check-label">L</label>
+        </div>
+        <div class="form-group mb-2">
+          <input type="checkbox" class="form-check-input" id="M" />
+          <label for="M" class="form-check-label">M</label>
+        </div>
+        <div class="form-group mb-2">
+          <input type="checkbox" class="form-check-input" id="BB" />
+          <label for="BB" class="form-check-label">BB</label>
+        </div>
+        <div class="form-group mb-2">
+          <input type="checkbox" class="form-check-input" id="Locker" />
+          <label for="Locker" class="form-check-label">Locker</label>
+        </div>
+      </div>
+
+      <!-- Time Selection -->
+      <hr />
+      <h3 id="kick-text">Kickerz Time</h3>
+      <div class="time-selection">
+        <div class="form-group mb-2">
+          <input type="radio" class="form-check-input" name="time" id="30M" />
+          <label for="30M" class="form-check-label">30M</label>
+        </div>
+        <div class="form-group mb-2">
+          <input type="radio" class="form-check-input" name="time" id="1HR" />
+          <label for="1HR" class="form-check-label">1HR</label>
+        </div>
+      </div>
+      <div class="time-select" id="select-30M">
+        <label for="select30M">Select:</label>
+        <select id="select30M" class="form-select">
+          <option value="">Choose...</option>
+          <option value="10 To 10:30">From 10 To 10:30</option>
+          <option value="10:30 To 11">From 10:30 To 11</option>
+          <option value="11 To 11:30">From 11 To 11:30</option>
+          <option value="11:30 To 12">From 11:30 To 12</option>
+          <option value="12 To 12:30">From 12 To 12:30</option>
+          <option value="12:30 To 1">From 12:30 To 1</option>
+          <option value="1 To 1:30">From 1 To 1:30</option>
+          <option value="1:30 To 2">From 1:30 To 2</option>
+          <option value="2 To 2:30">From 2 To 2:30</option>
+          <option value="2:30 To 3">From 2:30 To 3</option>
+          <option value="3 To 3:30">From 3 To 3:30</option>
+          <option value="3:30 To 4">From 3:30 To 4</option>
+          <option value="4 To 4:30">From 4 To 4:30</option>
+          <option value="4:30 To 5">From 4:30 To 5</option>
+          <option value="5 To 5:30">From 5 To 5:30</option>
+          <option value="5:30 To 6">From 5:30 To 6</option>
+          <option value="6 To 6:30">From 6 To 6:30</option>
+          <option value="6:30 To 7">From 6:30 To 7</option>
+          <option value="7 To 7:30">From 7 To 7:30</option>
+          <option value="7:30 To 8">From 7:30 To 8</option>
+          <option value="8 To 8:30">From 8 To 8:30</option>
+          <option value="8:30 To 9">From 8:30 To 9</option>
+          <option value="9 To 9:30">From 9 To 9:30</option>
+          <option value="9:30 To 10">From 9:30 To 10</option>
+        </select>
+      </div>
+      <div class="time-select" id="select-1HR">
+        <label for="select1HR">Select:</label>
+        <select id="select1HR" class="form-select">
+          <option value="">Choose...</option>
+          <option value="10 To 11">From 10 To 11</option>
+          <option value="10 To 12">From 10 To 12</option>
+          <option value="12 To 1">From 12 To 1</option>
+          <option value="1 To 24">From 1 To 2</option>
+          <option value="2 To 3">From 2 To 3</option>
+          <option value="3 To 4">From 3 To 4</option>
+          <option value="4 To 5">From 4 To 5</option>
+          <option value="5 To 6">From 5 To 6</option>
+          <option value="6 To 7">From 6 To 7</option>
+          <option value="7 To 8">From 7 To 8</option>
+          <option value="8 To 9">From 8 To 9</option>
+          <option value="9 To 10">From 9 To 10</option>
+        </select>
+      </div>
+
+      <hr />
+      <!-- PRINT -->
+      <div class="fotter">
+        <div class="btn-print">
+          <button class="btn btn-primary" onclick="printBracelet()">
+            Print
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const nameInput = document.getElementById("name");
+      const codeInput = document.getElementById("code");
+      const noCodeCheckbox = document.getElementById("noCode");
+      const phoneInput = document.getElementById("phone");
+
+      const checkK = document.getElementById("L");
+      const checkB = document.getElementById("M");
+      const checkG = document.getElementById("BB");
+      const checkl = document.getElementById("Locker");
+
+      const time30M = document.getElementById("30M");
+      const time1HR = document.getElementById("1HR");
+      const select30M = document.getElementById("select30M");
+      const select1HR = document.getElementById("select1HR");
+
+      const braceletText = document.getElementById("bracelet-text");
+
+      console.log("Script loaded");
+
+      function updateBracelet() {
+        const name = nameInput.value;
+        const code = codeInput.value;
+        const phone = phoneInput.value;
+
+        const displayCode = noCodeCheckbox.checked ? "NP" : code;
+
+        let selectedLetters = [];
+        if (checkK.checked) selectedLetters.push("L");
+        if (checkB.checked) selectedLetters.push("M");
+        if (checkG.checked) selectedLetters.push("BB");
+        if (checkl.checked) selectedLetters.push("Locker");
+        const extraGames = selectedLetters.join(" &nbsp;&nbsp;&nbsp; ");
+
+        let selectedTime = "";
+        if (time30M.checked) {
+          selectedTime = select30M.value;
+        } else if (time1HR.checked) {
+          selectedTime = select1HR.value;
+        }
+
+        braceletText.innerHTML = ` Code: ${displayCode} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tel:${phone} <br>${extraGames}  ${selectedTime ? `<br> Kick: ${selectedTime}` : ""}`;
+      }
+
+      time30M.addEventListener("change", function () {
+        if (time30M.checked) {
+          document.getElementById("select-30M").classList.add("show");
+          document.getElementById("select-1HR").classList.remove("show");
+          select1HR.value = "";
+        }
+        updateBracelet();
+      });
+
+      time1HR.addEventListener("change", function () {
+        if (time1HR.checked) {
+          document.getElementById("select-1HR").classList.add("show");
+          document.getElementById("select-30M").classList.remove("show");
+          select30M.value = "";
+        }
+        updateBracelet();
+      });
+
+      select30M.addEventListener("change", updateBracelet);
+      select1HR.addEventListener("change", updateBracelet);
+
+      nameInput.addEventListener("input", updateBracelet);
+      codeInput.addEventListener("input", updateBracelet);
+      phoneInput.addEventListener("input", updateBracelet);
+
+      checkK.addEventListener("change", updateBracelet);
+      checkB.addEventListener("change", updateBracelet);
+      checkG.addEventListener("change", updateBracelet);
+      checkl.addEventListener("change", updateBracelet);
+      noCodeCheckbox.addEventListener("change", updateBracelet);
+
+      const currentUser = (localStorage.getItem("gravity_current_user") || "").trim();
+      const currentRole = (localStorage.getItem("gravity_current_role") || "").trim();
+
+      if (!currentUser) {
+        window.location.href = "index1.html";
+      }
+
+      const currentUserNameEl = document.getElementById("current-user-name");
+      const currentUserRoleEl = document.getElementById("current-user-role");
+      const dashboardNavBtn = document.getElementById("dashboard-nav-btn");
+
+      if (currentUserNameEl) {
+        currentUserNameEl.textContent = currentUser || "Guest";
+      }
+      if (currentUserRoleEl && currentRole) {
+        currentUserRoleEl.textContent = `(${currentRole})`;
+      }
+      // إظهار زر Dashboard للـ Team Leader فقط
+      if (dashboardNavBtn && currentRole === "Team Leader") {
+        dashboardNavBtn.style.display = "inline-flex";
+      }
+
+      function recordPrintedBracelet() {
+        const nowIso = new Date().toISOString();
+        let dashboardData;
+        try {
+          dashboardData = JSON.parse(localStorage.getItem("gravity_dashboard_data")) || { accounts: {}, logs: [] };
+        } catch {
+          dashboardData = { accounts: {}, logs: [] };
+        }
+        if (!dashboardData.accounts) dashboardData.accounts = {};
+        if (!dashboardData.logs) dashboardData.logs = [];
+
+        if (!dashboardData.accounts[currentUser]) {
+          dashboardData.accounts[currentUser] = {
+            username: currentUser,
+            role: currentRole || "Mentor",
+            loginCount: 1,
+            firstLogin: nowIso,
+            lastLogin: nowIso,
+            BB: 0,
+            L: 0,
+            M: 0,
+            Locker: 0,
+            "30M": 0,
+            "1HR": 0,
+            braceletsPrinted: 0
+          };
+        }
+
+        const acc = dashboardData.accounts[currentUser];
+        if (currentRole) acc.role = currentRole;
+        const hasL = checkK.checked;
+        const hasM = checkB.checked;
+        const hasBB = checkG.checked;
+        const hasLocker = checkl.checked;
+        const is30M = time30M.checked;
+        const is1HR = time1HR.checked;
+
+        acc.braceletsPrinted += 1;
+        if (hasBB) acc.BB += 1;
+        if (hasL) acc.L += 1;
+        if (hasM) acc.M += 1;
+        if (hasLocker) acc.Locker += 1;
+        if (is30M) acc["30M"] += 1;
+        if (is1HR) acc["1HR"] += 1;
+
+        const timeType = is30M ? "30M" : is1HR ? "1HR" : "";
+        const timeSlot = is30M ? select30M.value : is1HR ? select1HR.value : "";
+        const displayCode = noCodeCheckbox.checked ? "NP" : codeInput.value.trim();
+
+        dashboardData.logs.push({
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          timestamp: nowIso,
+          username: currentUser,
+          customerName: nameInput.value.trim(),
+          code: displayCode,
+          phone: phoneInput.value.trim(),
+          BB: hasBB,
+          L: hasL,
+          M: hasM,
+          Locker: hasLocker,
+          timeType: timeType,
+          timeSlot: timeSlot
+        });
+
+        localStorage.setItem("gravity_dashboard_data", JSON.stringify(dashboardData));
+      }
+
+      function printBracelet() {
+        recordPrintedBracelet();
+        window.print();
+      }
+
+      function logout() {
+        if (confirm("Are you sure you want to log out?")) {
+          localStorage.removeItem("gravity_current_user");
+          localStorage.removeItem("gravity_current_role");
+          window.location.href = "index1.html";
+        }
+      }
+    </script>
+  </body>
+</html>
