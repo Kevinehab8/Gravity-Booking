@@ -52,33 +52,31 @@ body.dark .nav{
           
         }
         .contaner {
-          border-radius: 8px;
-        box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
-            padding: 20px 50px ;
-            width: 700px; 
-            display: grid;
-            
-         
+          border-radius: 12px;
+          box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+          padding: 24px 40px;
+          width: 100%;
+          max-width: 700px;
+          display: grid;
         }
         form {
-          border-radius: 8px;
-        box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
-            background-image:url("./ChatGPT\ Image\ Feb\ 15\,\ 2026\,\ 03_37_03\ PM.png");
-background-color: gray;
-            background-size: cover;
-            background-position: center;
-            padding: 20px;
-         
-            width: 600px;
-            height: 450px;
-          
-            color: white; 
+          border-radius: 10px;
+          box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+          background-image:url("./ChatGPT\ Image\ Feb\ 15\,\ 2026\,\ 03_37_03\ PM.png");
+          background-color: gray;
+          background-size: cover;
+          background-position: center;
+          padding: 24px;
+          width: 100%;
+          min-height: 400px;
+          color: white;
         }
         .btn{
           display: flex;
           justify-content:end;
-          gap: 30px;
-          margin-top:40px ;
+          flex-wrap: wrap;
+          gap: 16px;
+          margin-top: 28px;
         }
         .btn-1:hover{
 transition: 0.5s;
@@ -107,6 +105,8 @@ transform: scale(1.03);
           color: #0f172a;
           width: 100%;
           max-width: 460px;
+          max-height: 92vh;
+          overflow-y: auto;
           border-radius: 12px;
           padding: 24px;
           box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
@@ -168,7 +168,8 @@ transform: scale(1.03);
           border-bottom: 1px solid rgba(255, 255, 255, 0.12);
           color: #f1f5f9;
           font-size: 0.85rem;
-          padding: 8px 16px;
+          padding: 8px 38px 8px 16px;
+          text-align: center;
           display: flex;
           justify-content: center;
           align-items: center;
@@ -239,6 +240,51 @@ transform: scale(1.03);
           margin-top: 10px;
           font-size: 0.8rem;
           opacity: 0.85;
+          line-height: 1.5;
+        }
+
+        /* Responsive adjustments for Mobile, Tablet & Large screens */
+        @media (max-width: 768px) {
+          .nav {
+            padding: 0 12px;
+          }
+          .contaner {
+            padding: 18px 16px;
+          }
+          #well-text {
+            font-size: 1.5rem;
+          }
+          form {
+            padding: 16px;
+            min-height: auto;
+          }
+          .btn {
+            justify-content: stretch;
+            gap: 10px;
+            margin-top: 20px;
+          }
+          .btn .btn-1,
+          .btn .btn-2 {
+            flex: 1;
+          }
+          .btn .btn-1 button,
+          .btn .btn-2 button {
+            width: 100%;
+            justify-content: center;
+            margin-top: 0;
+          }
+          .demo-quick-btn {
+            min-width: 100%;
+          }
+          .signup-box {
+            padding: 18px;
+          }
+        }
+
+        @media (min-width: 1400px) {
+          .contaner {
+            max-width: 760px;
+          }
         }
     </style>
   </head>
@@ -335,11 +381,11 @@ transform: scale(1.03);
 
           <div class="signup-section-title">1. Team Leader Verification</div>
           <div class="row g-2 mb-3">
-            <div class="col-6">
+            <div class="col-12 col-sm-6">
               <label class="form-label small fw-bold mb-1" for="tlUsername">Team Leader Username</label>
               <input type="text" class="form-control form-control-sm" id="tlUsername" placeholder="Team Leader user" />
             </div>
-            <div class="col-6">
+            <div class="col-12 col-sm-6">
               <label class="form-label small fw-bold mb-1" for="tlPassword">Team Leader Password</label>
               <input type="password" class="form-control form-control-sm" id="tlPassword" placeholder="Password" />
             </div>

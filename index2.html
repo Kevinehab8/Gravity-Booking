@@ -16,7 +16,9 @@
       body {
         background-image: url(./gravity.jpg);
         background-size: cover;
-        height: 100vh;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
         margin: 0;
         padding: 20px;
         font-family: Arial, sans-serif;
@@ -30,6 +32,9 @@
         display: flex;
         justify-content: end;
         align-items: center;
+        gap: 16px;
+        max-width: 1400px;
+        margin: 0 auto;
       }
       .bracelet {
         width: 25cm;
@@ -45,7 +50,8 @@
       .top-actions {
         display: flex;
         align-items: center;
-        gap: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
         padding-bottom: 45px;
       }
       .user-badge {
@@ -108,12 +114,15 @@
         white-space: pre-line;
       }
       .form-section {
-        max-width: 600px;
+        width: 100%;
+        max-width: 620px;
         margin: 0 auto;
-        background-color: rgba(255, 255, 255, 0.4);
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        background-color: rgba(255, 255, 255, 0.52);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        padding: 22px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
       }
       .form-section h2 {
         text-align: center;
@@ -124,19 +133,23 @@
       }
       .extra-games {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-evenly;
+        gap: 10px 18px;
       }
       #kick-text {
         color: black;
         font-weight: bolder;
-        font-size: xx-large;
+        font-size: clamp(1.35rem, 3vw, 2rem);
         text-align: center;
         padding: 10px;
       }
       .time-selection {
-        margin: 20px;
+        margin: 16px 0;
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-evenly;
+        gap: 12px 24px;
       }
       .time-select {
         opacity: 0;
@@ -151,13 +164,13 @@
         height: auto;
       }
       .fotter {
-        margin-top: 30px;
+        margin-top: 24px;
         display: flex;
         justify-content: space-evenly;
         align-items: center;
       }
       .form-control {
-        width: 200px;
+        width: 100%;
       }
       .btn-print {
         display: flex;
@@ -180,6 +193,92 @@
         font-size: 16px;
       }
 
+      /* --- Responsive: Laptop, Tablet, Mobile & Large Screens (Screen Only) --- */
+      @media screen and (max-width: 1200px) {
+        .bracelet-container {
+          flex-direction: column-reverse;
+          align-items: center;
+        }
+        .top-actions {
+          width: 100%;
+          justify-content: flex-end;
+          padding-bottom: 0;
+        }
+        .bracelet {
+          margin-bottom: 24px;
+        }
+      }
+
+      @media screen and (max-width: 1024px) {
+        .bracelet {
+          width: 100%;
+          max-width: 680px;
+          height: auto;
+          min-height: 82px;
+          padding: 10px 14px;
+          gap: 12px;
+          border-radius: 10px;
+        }
+        #logo {
+          position: static;
+          transform: none;
+          height: 48px;
+          width: auto;
+          flex-shrink: 0;
+        }
+        #bracelet-text {
+          position: static;
+          width: auto;
+          flex: 1;
+          height: auto;
+          padding: 8px 10px;
+          border-radius: 6px;
+          font-size: clamp(12px, 2.5vw, 17px);
+        }
+      }
+
+      @media screen and (max-width: 576px) {
+        body {
+          padding: 12px 10px;
+        }
+        .top-actions {
+          justify-content: center;
+          gap: 8px;
+        }
+        .user-badge,
+        .dashboard-btn {
+          font-size: 13px;
+          padding: 5px 10px;
+        }
+        .bracelet {
+          flex-direction: column;
+          text-align: center;
+          padding: 12px;
+        }
+        #logo {
+          height: 40px;
+        }
+        #bracelet-text {
+          width: 100%;
+          font-size: 13px;
+        }
+        .form-section {
+          padding: 16px 14px;
+        }
+        .btn-print {
+          width: 100%;
+        }
+        .btn-print .btn {
+          width: 100%;
+        }
+      }
+
+      @media screen and (min-width: 1400px) {
+        .form-section {
+          max-width: 680px;
+        }
+      }
+
       /* --- إعدادات الطباعة للبريسلت فقط --- */
       @page {
         size: 25cm 2.5cm;
@@ -191,6 +290,7 @@
           margin: 0;
           padding: 0;
           height: auto;
+          min-height: auto;
         }
         .form-section,
         .top-actions,
@@ -207,20 +307,40 @@
           top: 0;
           left: 0;
           width: 100%;
+          max-width: none;
           margin: 0;
           padding: 0;
+          display: block;
         }
         .bracelet {
-          margin: 0;
+          width: 25cm !important;
+          max-width: none !important;
+          height: 2.5cm !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border-radius: 0 !important;
           box-shadow: none;
           border: 1px solid #000;
           page-break-after: always;
+          position: relative;
         }
         #logo {
-          left: 4cm;
+          position: absolute !important;
+          left: 4cm !important;
+          top: 50% !important;
+          transform: translateY(-50%) !important;
+          height: 5.5cm !important;
+          width: auto !important;
         }
         #bracelet-text {
-          left: 11cm;
+          position: absolute !important;
+          left: 11cm !important;
+          width: 11cm !important;
+          height: 100% !important;
+          padding: 0 !important;
+          border-radius: 0 !important;
+          font-size: 18px !important;
         }
       }
     </style>
